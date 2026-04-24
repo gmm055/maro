@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARO — Find Direct Suppliers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;transition:background .3s,color .3s;overflow-x:hidden;min-height:100vh}
+
+/* ─── THEME ─── */
+[data-theme="light"]{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#F0EDE5;
+  --text:#0F1115;--text2:#4B5260;--muted:#7C8494;
+  --accent:#C9A86A;--accent-dark:#A8863F;
+  --secondary:#1F3D36;--secondary-light:#2A5248;
+  --divider:#E4E1D8;--tag-bg:#EDE9DF;
+  --shadow:0 2px 16px rgba(0,0,0,.06);--shadow-hover:0 12px 40px rgba(0,0,0,.11);
+  --shadow-card:0 1px 4px rgba(0,0,0,.04),0 4px 20px rgba(0,0,0,.07);
+  --nav-bg:rgba(247,246,242,.88);
+  --modal-overlay:rgba(15,17,21,.55);
+  --input-bg:#F7F6F2;
+}
+[data-theme="dark"]{
+  --bg:#0D1117;--surface:#141B24;--surface2:#1A2232;
+  --text:#E8EDF4;--text2:#A8B3C4;--muted:#637080;
+  --accent:#D4AE72;--accent-dark:#B8924E;
+  --secondary:#2F5D50;--secondary-light:#3A7264;
+  --divider:#1F2A38;--tag-bg:#1A2232;
+  --shadow:0 2px 16px rgba(0,0,0,.25);--shadow-hover:0 12px 40px rgba(0,0,0,.45);
+  --shadow-card:0 1px 4px rgba(0,0,0,.2),0 4px 20px rgba(0,0,0,.3);
+  --nav-bg:rgba(13,17,23,.9);
+  --modal-overlay:rgba(0,0,0,.75);
+  --input-bg:#0D1117;
+}
+body{background:var(--bg);color:var(--text)}
+
+/* ─── TYPE ─── */
+h1,h2,h3,h4,h5{font-family:'Manrope',sans-serif;font-weight:800;line-height:1.13;letter-spacing:-.025em;color:var(--text)}
+h1{font-size:clamp(2.2rem,4.5vw,3.8rem)}
+h2{font-size:clamp(1.7rem,3vw,2.7rem)}
+h3{font-size:clamp(1rem,1.8vw,1.35rem)}
+p{line-height:1.7;color:var(--text2)}
+
+/* ─── LAYOUT ─── */
+.container{max-width:1180px;margin:0 auto;padding:0 28px}
+.section{padding:96px 0}
+.section-sm{padding:64px 0}
+
+/* ─── LABELS ─── */
+.label{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.label::before{content:'';width:18px;height:2px;background:var(--accent);border-radius:2px;flex-shrink:0}
+
+/* ─── NAVBAR ─── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:900;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:var(--nav-bg);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid transparent;transition:border-color .3s}
+.navbar.scrolled{border-color:var(--divider)}
+.nav-logo{font-family:'Manrope',sans-serif;font-weight:800;font-size:1.38rem;letter-spacing:-.05em;color:var(--text);cursor:pointer;text-decoration:none;flex-shrink:0}
+.nav-logo em{font-style:normal;color:var(--accent)}
+.nav-center{display:flex;gap:6px;align-items:center;position:absolute;left:50%;transform:translateX(-50%)}
+.nav-link{background:none;border:none;cursor:pointer;font-size:.875rem;font-weight:500;color:var(--text2);padding:7px 14px;border-radius:8px;transition:all .18s;font-family:'Inter',sans-serif}
+.nav-link:hover{color:var(--text);background:var(--tag-bg)}
+.nav-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.lang-switcher{display:flex;gap:2px}
+.lang-btn{background:none;border:none;cursor:pointer;font-size:.72rem;font-weight:700;color:var(--muted);padding:5px 7px;border-radius:6px;transition:all .18s;font-family:'Inter',sans-serif;letter-spacing:.02em}
+.lang-btn:hover{color:var(--text)}
+.lang-btn.active{color:var(--accent);background:var(--tag-bg)}
+.theme-toggle{width:42px;height:22px;background:var(--divider);border:none;border-radius:11px;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+.theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--accent);transition:transform .3s}
+[data-theme="dark"] .theme-toggle::after{transform:translateX(20px)}
+.mobile-btn{display:none;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:6px}
+.mobile-btn span{width:20px;height:2px;background:var(--text);border-radius:2px;display:block;transition:all .3s}
+.mobile-menu{display:none;position:fixed;top:62px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--divider);padding:20px 28px;flex-direction:column;gap:4px;z-index:899}
+.mobile-menu.open{display:flex}
+.mobile-menu .nav-link{text-align:left;padding:10px 14px}
+
+/* ─── BUTTONS ─── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:11px;font-weight:600;font-size:.875rem;cursor:pointer;border:none;text-decoration:none;transition:all .18s;font-family:'Inter',sans-serif;line-height:1;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-dark);box-shadow:0 6px 20px rgba(201,168,106,.35);transform:translateY(-1px)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1.5px solid var(--divider)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn-outline:hover{background:var(--accent);color:#fff;transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--divider)}
+.btn-ghost:hover{color:var(--text);border-color:var(--text2)}
+.btn-sm{padding:8px 16px;font-size:.8rem;border-radius:8px}
+.btn-lg{padding:14px 28px;font-size:.95rem;border-radius:13px}
+
+/* ─── PAGES ─── */
+.page{display:none}
+.page.active{display:block}
+
+/* ─── HERO ─── */
+.hero{padding:128px 0 80px;min-height:92vh;display:flex;align-items:center;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-gradient{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 65% 45%,rgba(201,168,106,.13) 0%,transparent 65%),radial-gradient(ellipse 50% 70% at 15% 65%,rgba(31,61,54,.09) 0%,transparent 65%);animation:gPulse 9s ease-in-out infinite alternate}
+@keyframes gPulse{from{opacity:.5}to{opacity:1}}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(circle,var(--divider) 1px,transparent 1px);background-size:32px 32px;opacity:.6}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;max-width:1180px;margin:0 auto;padding:0 28px}
+.hero-text{max-width:520px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--tag-bg);border:1px solid var(--divider);color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 14px;border-radius:100px;margin-bottom:24px}
+.hero-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.hero h1{margin-bottom:20px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{font-size:1.05rem;margin-bottom:36px;max-width:460px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.hero-trust{display:flex;gap:20px;flex-wrap:wrap}
+.trust-pill{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:500;color:var(--text2)}
+.trust-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* Floating visual */
+.hero-visual{position:relative}
+.float-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.float-card{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-card);border:1px solid var(--divider);transition:transform .3s}
+.float-card:nth-child(1){animation:fA 6s ease-in-out infinite;margin-top:0}
+.float-card:nth-child(2){animation:fB 7.2s ease-in-out infinite;margin-top:28px}
+.float-card:nth-child(3){animation:fC 5.6s ease-in-out infinite;margin-top:-16px}
+.float-card:nth-child(4){animation:fA 6.8s ease-in-out infinite 1s;margin-top:20px}
+@keyframes fA{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fB{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes fC{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float-card img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .4s}
+.float-card:hover img{transform:scale(1.04)}
+.float-card-info{padding:10px 13px 12px}
+.float-card-info h4{font-size:.77rem;font-weight:700;color:var(--text);margin-bottom:2px;font-family:'Manrope',sans-serif}
+.float-card-info p{font-size:.68rem;color:var(--muted);margin:0}
+
+/* ─── PROBLEM SECTION ─── */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.problem-card{background:var(--surface);border:1px solid var(--divider);border-radius:18px;padding:28px;transition:all .22s}
+.problem-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:rgba(201,168,106,.4)}
+.p-icon{width:46px;height:46px;border-radius:12px;background:var(--tag-bg);display:flex;align-items:center;justify-content:center;margin-bottom:18px;font-size:1.3rem}
+.problem-card h3{font-size:1.02rem;margin-bottom:8px}
+.problem-card p{font-size:.85rem}
+
+/* ─── SOLUTION / FEATURE CARDS ─── */
+.solution-wrap{background:var(--secondary);border-radius:28px;padding:72px 64px}
+.solution-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.feat-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:28px;transition:all .22s;display:flex;flex-direction:column}
+.feat-card:hover{background:rgba(255,255,255,.12);transform:translateY(-4px);border-color:rgba(201,168,106,.35)}
+.feat-icon{width:48px;height:48px;border-radius:14px;background:rgba(201,168,106,.18);display:flex;align-items:center;justify-content:center;margin-bottom:18px;flex-shrink:0}
+.feat-icon svg{width:22px;height:22px;stroke:#D4AE72;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.feat-card h3{font-size:1.05rem;color:#fff;margin-bottom:8px}
+.feat-card p{color:rgba(255,255,255,.58);font-size:.85rem;flex:1}
+
+/* ─── CATEGORIES ─── */
+.cat-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:44px}
+.cat-chip{background:var(--surface);border:1.5px solid var(--divider);border-radius:100px;padding:8px 18px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .18s;color:var(--text2);font-family:'Inter',sans-serif}
+.cat-chip:hover,.cat-chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ─── SUPPLIER CARDS ─── */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sup-card{background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-card);border:1px solid var(--divider);transition:all .25s;cursor:pointer}
+.sup-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover)}
+.sup-card-img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .4s}
+.sup-card:hover .sup-card-img{transform:scale(1.04)}
+.sup-card-body{padding:18px 20px 20px}
+.sup-tag{display:inline-block;background:var(--tag-bg);color:var(--accent);font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:4px 10px;border-radius:6px;margin-bottom:8px}
+.sup-card-body h3{font-size:.97rem;margin-bottom:5px}
+.sup-card-body p{font-size:.81rem;margin-bottom:14px}
+.sup-meta{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.meta-pill{font-size:.7rem;font-weight:600;color:var(--muted);background:var(--tag-bg);padding:3px 8px;border-radius:5px}
+
+/* ─── TRUST SECTION ─── */
+.trust-wrap{background:var(--surface);border-radius:28px;padding:72px 64px;border:1px solid var(--divider)}
+.trust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px}
+.trust-point{display:flex;flex-direction:column;gap:10px}
+.t-icon{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--secondary));display:flex;align-items:center;justify-content:center;font-size:1.25rem}
+.trust-point h3{font-size:1.02rem}
+.trust-point p{font-size:.85rem}
+
+/* ─── CTA ─── */
+.cta-section{padding:100px 0}
+.cta-inner{background:linear-gradient(135deg,var(--secondary),#2d6055);border-radius:28px;padding:72px 60px;position:relative;overflow:hidden;text-align:center}
+.cta-inner::before{content:'';position:absolute;top:-40%;right:-10%;width:380px;height:380px;border-radius:50%;background:rgba(201,168,106,.12);filter:blur(60px);pointer-events:none}
+.cta-inner h2{color:#fff;margin-bottom:14px}
+.cta-inner p{color:rgba(255,255,255,.68);margin-bottom:32px;font-size:1rem}
+
+/* ─── DISCLAIMER ─── */
+.disclaimer{background:var(--surface2);border:1px solid var(--divider);border-radius:14px;padding:22px 28px;font-size:.81rem;color:var(--muted);line-height:1.65;display:flex;gap:14px;align-items:flex-start}
+.disclaimer-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.disclaimer strong{color:var(--text2);display:block;margin-bottom:4px;font-size:.83rem}
+
+/* ─── RETURN NOTICE ─── */
+.return-notice{background:rgba(201,168,106,.08);border:1px solid rgba(201,168,106,.25);border-radius:12px;padding:16px 20px;font-size:.81rem;color:var(--text2);display:flex;gap:12px;align-items:flex-start;margin:20px 0}
+.return-notice-icon{font-size:1rem;flex-shrink:0}
+
+/* ─── SHIPPING BOX ─── */
+.shipping-box{background:var(--surface);border:1px solid var(--divider);border-radius:16px;padding:28px 32px;margin-top:32px}
+.shipping-box h4{font-size:.95rem;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.shipping-box p{font-size:.84rem;color:var(--muted)}
+
+/* ─── FOOTER ─── */
+footer{background:var(--surface);border-top:1px solid var(--divider);padding:56px 0 28px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand p{font-size:.83rem;margin-top:10px;max-width:220px}
+.footer-col h4{font-family:'Manrope',sans-serif;font-weight:700;font-size:.78rem;color:var(--text);margin-bottom:14px;text-transform:uppercase;letter-spacing:.07em}
+.footer-col a,.footer-col button{display:block;font-size:.83rem;color:var(--muted);text-decoration:none;margin-bottom:9px;transition:color .18s;background:none;border:none;cursor:pointer;text-align:left;font-family:'Inter',sans-serif;padding:0}
+.footer-col a:hover,.footer-col button:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid var(--divider);padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-bottom p{font-size:.76rem;color:var(--muted)}
+
+/* ─── SEARCH BAR ─── */
+.search-wrap{display:flex;gap:10px;max-width:540px;margin:0 auto 44px;background:var(--surface);border:1.5px solid var(--divider);border-radius:12px;padding:5px 5px 5px 18px;transition:border-color .18s}
+.search-wrap:focus-within{border-color:var(--accent)}
+.search-wrap input{flex:1;border:none;background:transparent;color:var(--text);font-size:.9rem;outline:none;font-family:'Inter',sans-serif;min-width:0}
+.search-wrap input::placeholder{color:var(--muted)}
+
+/* ─── DETAIL PAGE ─── */
+.detail-hero{padding:120px 0 60px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+.detail-img-wrap{border-radius:22px;overflow:hidden;box-shadow:var(--shadow-hover)}
+.detail-img-wrap img{width:100%;aspect-ratio:1;object-fit:cover}
+.detail-breadcrumb{font-size:.8rem;color:var(--muted);margin-bottom:18px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .18s;background:none;border:none;font-family:'Inter',sans-serif}
+.detail-breadcrumb:hover{color:var(--accent)}
+.detail-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.info-cell{background:var(--surface2);border:1px solid var(--divider);border-radius:12px;padding:16px 18px}
+.info-cell label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;display:block;margin-bottom:4px}
+.info-cell span{font-weight:600;color:var(--text);font-size:.9rem}
+
+/* Products grid */
+.products-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.prod-card{background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--divider);transition:all .22s}
+.prod-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.prod-card img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .35s}
+.prod-card:hover img{transform:scale(1.04)}
+.prod-card-body{padding:14px 16px 16px}
+.prod-card-body h4{font-size:.9rem;margin-bottom:4px;font-family:'Manrope',sans-serif;font-weight:700}
+.prod-card-body p{font-size:.78rem;margin-bottom:10px}
+.prod-meta-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.prod-meta-tag{font-size:.65rem;font-weight:700;color:var(--muted);background:var(--tag-bg);padding:2px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+.prod-btn-row{display:flex;gap:7px;flex-wrap:wrap}
+
+/* Size chart */
+.size-section{background:var(--surface);border:1px solid var(--divider);border-radius:18px;padding:28px 32px;margin-top:32px}
+.size-section h4{font-size:1rem;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.size-warn{font-size:.8rem;color:var(--muted);margin-bottom:18px;line-height:1.6}
+.size-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.size-table th{background:var(--tag-bg);color:var(--text2);font-weight:700;padding:9px 14px;text-align:left;font-size:.72rem;letter-spacing:.05em;text-transform:uppercase}
+.size-table td{padding:9px 14px;border-bottom:1px solid var(--divider);color:var(--text)}
+.size-table tr:last-child td{border-bottom:none}
+.size-table th:first-child,.size-table td:first-child{border-radius:8px 0 0 8px}
+.size-table th:last-child,.size-table td:last-child{border-radius:0 8px 8px 0}
+
+/* How it works */
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative}
+.how-steps::before{content:'';position:absolute;top:27px;left:calc(12.5% + 0px);right:calc(12.5%);height:1px;background:var(--divider);z-index:0}
+.step-item{text-align:center;position:relative;z-index:1}
+.step-num{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:1.05rem;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-family:'Manrope',sans-serif;box-shadow:0 4px 14px rgba(201,168,106,.35)}
+.step-item h4{font-size:.85rem;font-family:'Manrope',sans-serif;font-weight:700;color:var(--text);margin-bottom:4px}
+.step-item p{font-size:.77rem}
+
+/* List page */
+.list-hero{padding:140px 0 80px;text-align:center;position:relative;overflow:hidden}
+.list-hero .hero-gradient{position:absolute;inset:0;pointer-events:none}
+.list-hero .hero-dots{position:absolute;inset:0;pointer-events:none}
+.list-hero-content{position:relative;z-index:1}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:780px;margin:0 auto}
+.price-card{background:var(--surface);border:1.5px solid var(--divider);border-radius:22px;padding:36px;transition:all .22s}
+.price-card.featured{border-color:var(--accent);background:linear-gradient(150deg,rgba(201,168,106,.06),rgba(31,61,54,.03))}
+.price-card.featured:hover{box-shadow:0 12px 40px rgba(201,168,106,.2)}
+.price-card:not(.featured):hover{box-shadow:var(--shadow-hover);transform:translateY(-3px)}
+.price-amount{font-family:'Manrope',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent);margin:14px 0 4px}
+.price-amount small{font-size:.9rem;color:var(--muted);font-weight:500}
+.price-features{list-style:none;margin:20px 0 24px;display:flex;flex-direction:column;gap:10px}
+.price-features li{display:flex;gap:9px;font-size:.85rem;color:var(--text2);align-items:flex-start}
+.price-features li::before{content:'✓';color:var(--accent);font-weight:700;flex-shrink:0;margin-top:1px}
+.benefits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}
+.benefit-card{background:var(--surface);border:1px solid var(--divider);border-radius:18px;padding:28px;transition:all .22s}
+.benefit-card:hover{border-color:rgba(201,168,106,.5);transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+.ben-num{font-family:'Manrope',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent);margin-bottom:10px;opacity:.7}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:var(--modal-overlay);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:22px;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25);transform:translateY(20px) scale(.97);transition:transform .25s;border:1px solid var(--divider)}
+.modal-overlay.open .modal{transform:none}
+.modal-header{padding:28px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.modal-header h3{font-size:1.2rem}
+.modal-close{background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0}
+.modal-close:hover{background:var(--tag-bg);color:var(--text)}
+.modal-body{padding:0 28px 28px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group label{font-size:.76rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em}
+.form-group input,.form-group textarea,.form-group select{background:var(--input-bg);border:1.5px solid var(--divider);border-radius:10px;padding:10px 13px;font-size:.875rem;color:var(--text);font-family:'Inter',sans-serif;transition:border-color .18s;outline:none;width:100%}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group select option{background:var(--surface);color:var(--text)}
+.form-note{font-size:.77rem;color:var(--muted);margin-bottom:18px;line-height:1.55;padding:10px 14px;background:var(--tag-bg);border-radius:9px}
+.form-success{text-align:center;padding:32px 0 8px}
+.form-success .success-icon{font-size:2.8rem;margin-bottom:14px}
+.form-success h3{margin-bottom:8px}
+.form-success p{font-size:.9rem;max-width:320px;margin:0 auto}
+
+/* ─── AOS ─── */
+.aos{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease}
+.aos.visible{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:940px){
+  .hero-inner{grid-template-columns:1fr;padding:0 28px}
+  .hero-visual{display:none}
+  .hero-text{max-width:100%}
+  .hero-sub{max-width:100%}
+  .hero-cta,.hero-trust{justify-content:flex-start}
+  .problem-grid,.solution-grid,.grid-3,.trust-grid,.products-grid,.pricing-grid,.benefits-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .solution-wrap,.trust-wrap{padding:48px 36px}
+  .cta-inner{padding:56px 36px}
+  .detail-grid{grid-template-columns:1fr}
+  .detail-info-grid{grid-template-columns:1fr 1fr}
+  .how-steps{grid-template-columns:1fr 1fr}.how-steps::before{display:none}
+  .nav-center{display:none}
+  .mobile-btn{display:flex}
+}
+@media(max-width:600px){
+  .problem-grid,.solution-grid,.grid-3,.trust-grid,.products-grid,.pricing-grid,.benefits-grid,.footer-grid{grid-template-columns:1fr}
+  .detail-info-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .hero-trust{flex-direction:column;gap:10px}
+  .section{padding:64px 0}.section-sm{padding:48px 0}
+  .solution-wrap,.trust-wrap{padding:36px 24px}
+  h1{font-size:2.1rem}h2{font-size:1.65rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar" id="navbar">
+  <span class="nav-logo" onclick="navigate('home')">MAR<em>O</em></span>
+  <div class="nav-center">
+    <button class="nav-link" onclick="navigate('suppliers')" data-i18n="nav_suppliers">Suppliers</button>
+    <button class="nav-link" onclick="navigate('list')" data-i18n="nav_list">List Your Business</button>
+  </div>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('zh')">中文</button>
+      <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" onclick="setLang('kz')">KZ</button>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"></button>
+    <button class="mobile-btn" onclick="toggleMobile()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <button class="nav-link" onclick="navigate('suppliers');closeMobile()" data-i18n="nav_suppliers">Suppliers</button>
+  <button class="nav-link" onclick="navigate('list');closeMobile()" data-i18n="nav_list">List Your Business</button>
+  <div style="display:flex;gap:6px;padding:10px 14px 0">
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('zh')">中文</button>
+    <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+    <button class="lang-btn" onclick="setLang('kz')">KZ</button>
+  </div>
+</div>
+
+<!-- ═══ INQUIRY MODAL ═══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 data-i18n="modal_title">Send Inquiry</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="modalForm">
+        <p class="form-note" data-i18n="modal_note">MARO will pass your inquiry to the supplier. You will be contacted directly. No payments or commitments required.</p>
+        <div class="form-group">
+          <label data-i18n="field_product">Product / Interest</label>
+          <input type="text" id="fProduct" placeholder="e.g. Premium Street Sneakers">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="field_qty">Quantity</label>
+            <input type="text" id="fQty" placeholder="e.g. 50 pcs">
+          </div>
+          <div class="form-group">
+            <label data-i18n="field_country">Country</label>
+            <input type="text" id="fCountry" placeholder="e.g. Kazakhstan">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-i18n="field_height">Your Height (cm)</label>
+            <input type="number" id="fHeight" placeholder="e.g. 178" min="100" max="230">
+          </div>
+          <div class="form-group">
+            <label data-i18n="field_weight">Your Weight (kg)</label>
+            <input type="number" id="fWeight" placeholder="e.g. 75" min="30" max="200">
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="field_fit">Preferred Fit <span style="font-weight:400;text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label>
+          <select id="fFit">
+            <option value="">— Select fit —</option>
+            <option value="slim" data-i18n="fit_slim">Slim</option>
+            <option value="regular" data-i18n="fit_regular">Regular</option>
+            <option value="loose" data-i18n="fit_loose">Loose / Oversized</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="field_contact">Your Contact (email / Telegram / WhatsApp)</label>
+          <input type="text" id="fContact" placeholder="@username or email@example.com">
+        </div>
+        <div class="form-group">
+          <label data-i18n="field_message">Message <span style="font-weight:400;text-transform:none;letter-spacing:0;opacity:.7">(optional)</span></label>
+          <textarea id="fMessage" placeholder="Any additional details..."></textarea>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="submitInquiry()" data-i18n="modal_submit">Send Inquiry</button>
+      </div>
+      <div class="form-success" id="modalSuccess" style="display:none">
+        <div class="success-icon">✅</div>
+        <h3 data-i18n="success_title">Request sent!</h3>
+        <p data-i18n="success_text">Your request has been sent. MARO will connect you with the supplier.</p>
+        <button class="btn btn-secondary" style="margin-top:24px" onclick="closeModal()" data-i18n="success_close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"><div class="hero-gradient"></div><div class="hero-dots"></div></div>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow"><div class="hero-eyebrow-dot"></div><span data-i18n="hero_eyebrow">Supplier Discovery Platform</span></div>
+        <h1 data-i18n="hero_title">Find <em>Direct Suppliers</em> Without Barriers</h1>
+        <p class="hero-sub" data-i18n="hero_sub">MARO helps international buyers discover selected suppliers and contact them directly. No middlemen. No barriers.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" onclick="navigate('suppliers')" data-i18n="hero_btn1">Browse Suppliers</button>
+          <button class="btn btn-secondary btn-lg" onclick="navigate('list')" data-i18n="hero_btn2">List Your Business</button>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-pill"><div class="trust-dot"></div><span data-i18n="trust1">Direct contact</span></div>
+          <div class="trust-pill"><div class="trust-dot"></div><span data-i18n="trust2">No middlemen</span></div>
+          <div class="trust-pill"><div class="trust-dot"></div><span data-i18n="trust3">Transparent communication</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="float-grid">
+          <div class="float-card"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=320&h=320&fit=crop" alt="Sneaker"><div class="float-card-info"><h4>SoleKing Factory</h4><p>Sneakers</p></div></div>
+          <div class="float-card"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=320&h=320&fit=crop" alt="Streetwear"><div class="float-card-info"><h4>UrbanThread Co.</h4><p>Streetwear</p></div></div>
+          <div class="float-card"><img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=320&h=320&fit=crop" alt="Sportswear"><div class="float-card-info"><h4>ActivePro Group</h4><p>Sportswear</p></div></div>
+          <div class="float-card"><img src="https://images.unsplash.com/photo-1608228088998-57828365d486?w=320&h=320&fit=crop" alt="Accessories"><div class="float-card-info"><h4>Luxe Accessories</h4><p>Accessories</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section">
+    <div class="container">
+      <div class="label" data-i18n="problem_label">The Challenge</div>
+      <h2 class="aos" data-i18n="problem_title">Global supplier communication<br>is broken</h2>
+      <p class="aos d1" style="margin:12px 0 44px;max-width:500px" data-i18n="problem_sub">Buyers struggle to find verified suppliers and communicate effectively across borders.</p>
+      <div class="problem-grid">
+        <div class="problem-card aos d1"><div class="p-icon">🔍</div><h3 data-i18n="prob1_title">Hard to find real suppliers</h3><p data-i18n="prob1_desc">Search engines are flooded with brokers making it nearly impossible to find actual manufacturers.</p></div>
+        <div class="problem-card aos d2"><div class="p-icon">🌐</div><h3 data-i18n="prob2_title">Communication barriers</h3><p data-i18n="prob2_desc">Language gaps, time zones, and unclear contact methods slow every step of supplier communication.</p></div>
+        <div class="problem-card aos d3"><div class="p-icon">📞</div><h3 data-i18n="prob3_title">No simple contact method</h3><p data-i18n="prob3_desc">Most platforms hide supplier contacts behind paywalls or require lengthy registration processes.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION (feature cards) -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="solution-wrap">
+        <div class="label" style="color:var(--accent)" data-i18n="solution_label">Our Approach</div>
+        <h2 class="aos" style="color:#fff" data-i18n="solution_title">MARO makes supplier access simple</h2>
+        <div class="solution-grid">
+          <div class="feat-card aos d1">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3 data-i18n="feat1_title">Create your supplier page</h3>
+            <p data-i18n="feat1_desc">Build a clean profile with your products and contact details.</p>
+          </div>
+          <div class="feat-card aos d2">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h3 data-i18n="feat2_title">Showcase your products</h3>
+            <p data-i18n="feat2_desc">Upload product images, descriptions, and details for buyers.</p>
+          </div>
+          <div class="feat-card aos d3">
+            <div class="feat-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3 data-i18n="feat3_title">Receive direct inquiries</h3>
+            <p data-i18n="feat3_desc">Buyers send requests — you respond directly. No platform in the middle.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES & FEATURED SUPPLIERS -->
+  <section class="section">
+    <div class="container">
+      <div class="label" data-i18n="cat_label">Categories</div>
+      <h2 class="aos" style="margin-bottom:16px" data-i18n="cat_title">Browse by Category</h2>
+      <p class="aos d1" style="margin-bottom:36px" data-i18n="cat_sub">Verified suppliers across the most-requested product categories.</p>
+      <div class="cat-row">
+        <button class="cat-chip active" onclick="filterHome(this,'all')" data-i18n="cat_all">All</button>
+        <button class="cat-chip" onclick="filterHome(this,'sneakers')" data-i18n="cat_sneakers">Sneakers</button>
+        <button class="cat-chip" onclick="filterHome(this,'streetwear')" data-i18n="cat_streetwear">Streetwear</button>
+        <button class="cat-chip" onclick="filterHome(this,'womens')" data-i18n="cat_womens">Women's Clothing</button>
+        <button class="cat-chip" onclick="filterHome(this,'sportswear')" data-i18n="cat_sportswear">Sportswear</button>
+        <button class="cat-chip" onclick="filterHome(this,'accessories')" data-i18n="cat_accessories">Accessories</button>
+      </div>
+      <div class="grid-3" id="homeGrid"></div>
+      <div style="text-align:center;margin-top:36px">
+        <button class="btn btn-outline" onclick="navigate('suppliers')" data-i18n="view_all">View All Suppliers →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section class="section">
+    <div class="container">
+      <div class="trust-wrap">
+        <div class="label" data-i18n="trust_label">Why MARO</div>
+        <h2 class="aos" data-i18n="trust_title">Built for direct and transparent communication</h2>
+        <div class="trust-grid">
+          <div class="trust-point aos d1"><div class="t-icon">🎯</div><h3 data-i18n="trustp1_title">Direct supplier contact</h3><p data-i18n="trustp1_desc">Every supplier provides verified contact info. Reach them straight from the platform.</p></div>
+          <div class="trust-point aos d2"><div class="t-icon">👁</div><h3 data-i18n="trustp2_title">Clear product visibility</h3><p data-i18n="trustp2_desc">Real product photos, measurements, and MOQ info so you know exactly what you're inquiring about.</p></div>
+          <div class="trust-point aos d3"><div class="t-icon">🔓</div><h3 data-i18n="trustp3_title">No hidden process</h3><p data-i18n="trustp3_desc">No surprise fees, no locked contacts, no mandatory registration before you can reach a supplier.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPLIER CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-inner">
+        <h2 data-i18n="cta_title">Get discovered by international buyers</h2>
+        <p data-i18n="cta_sub">List your business on MARO and receive direct inquiries from buyers worldwide.</p>
+        <button class="btn btn-primary btn-lg" onclick="navigate('list')" data-i18n="cta_btn">List Your Business</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCLAIMER + FOOTER -->
+  <div class="section-sm" style="padding-top:0">
+    <div class="container">
+      <div class="disclaimer"><span class="disclaimer-icon">ℹ️</span><div><strong data-i18n="disclaimer_title">Important Notice</strong><span data-i18n="disclaimer_text">MARO is not a seller, marketplace, payment provider, or shipping company. We only provide supplier listing and communication support. All transactions are handled directly between buyer and supplier.</span></div></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo">MAR<em style="font-style:normal;color:var(--accent)">O</em></div>
+          <p data-i18n="footer_desc">Supplier discovery and communication platform for international buyers.</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_platform">Platform</h4>
+          <button onclick="navigate('suppliers')" data-i18n="nav_suppliers">Suppliers</button>
+          <button onclick="navigate('list')" data-i18n="nav_list">List Your Business</button>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_categories">Categories</h4>
+          <a data-i18n="cat_sneakers">Sneakers</a>
+          <a data-i18n="cat_streetwear">Streetwear</a>
+          <a data-i18n="cat_sportswear">Sportswear</a>
+          <a data-i18n="cat_accessories">Accessories</a>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer_legal">Legal</h4>
+          <a data-i18n="footer_disclaimer">Disclaimer</a>
+          <a data-i18n="footer_privacy">Privacy Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 MARO. <span data-i18n="footer_rights">All rights reserved.</span></p>
+        <div class="lang-switcher">
+          <button class="lang-btn" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" onclick="setLang('zh')">中文</button>
+          <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+          <button class="lang-btn" onclick="setLang('kz')">KZ</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: SUPPLIERS
+══════════════════════════════════════ -->
+<div class="page" id="page-suppliers">
+  <section style="padding:120px 0 60px">
+    <div class="container">
+      <div class="label" data-i18n="sup_label">Directory</div>
+      <h1 style="margin-bottom:12px" data-i18n="sup_title">Browse Suppliers</h1>
+      <p style="font-size:1.02rem;max-width:480px;margin-bottom:0" data-i18n="sup_sub">Discover verified suppliers across fashion, footwear and accessories.</p>
+      <div class="search-wrap" style="margin-top:32px;margin-left:0;max-width:100%">
+        <input type="text" id="supSearch" data-i18n-ph="search_ph" placeholder="Search suppliers..." oninput="renderAllSuppliers()">
+        <button class="btn btn-primary btn-sm" data-i18n="search_btn">Search</button>
+      </div>
+      <div class="cat-row">
+        <button class="cat-chip active" onclick="filterAll(this,'all')" data-i18n="cat_all">All</button>
+        <button class="cat-chip" onclick="filterAll(this,'sneakers')" data-i18n="cat_sneakers">Sneakers</button>
+        <button class="cat-chip" onclick="filterAll(this,'streetwear')" data-i18n="cat_streetwear">Streetwear</button>
+        <button class="cat-chip" onclick="filterAll(this,'womens')" data-i18n="cat_womens">Women's Clothing</button>
+        <button class="cat-chip" onclick="filterAll(this,'sportswear')" data-i18n="cat_sportswear">Sportswear</button>
+        <button class="cat-chip" onclick="filterAll(this,'accessories')" data-i18n="cat_accessories">Accessories</button>
+      </div>
+      <div class="grid-3" id="allGrid"></div>
+    </div>
+  </section>
+  <div style="padding:0 28px 64px;max-width:1180px;margin:0 auto">
+    <div class="disclaimer"><span class="disclaimer-icon">ℹ️</span><div><strong data-i18n="disclaimer_title">Important Notice</strong><span data-i18n="disclaimer_text">MARO is not a seller, marketplace, payment provider, or shipping company. We only provide supplier listing and communication support. All transactions are handled directly between buyer and supplier.</span></div></div>
+  </div>
+  <footer>
+    <div class="container"><div class="footer-bottom" style="border:none;padding:0"><p>© 2025 MARO. <span data-i18n="footer_rights">All rights reserved.</span></p></div></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: DETAIL
+══════════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <section class="detail-hero">
+    <div class="container">
+      <button class="detail-breadcrumb" onclick="navigate('suppliers')">← <span data-i18n="back_sup">Back to Suppliers</span></button>
+      <div class="detail-grid">
+        <div>
+          <div class="detail-img-wrap"><img id="dImg" src="" alt=""></div>
+        </div>
+        <div>
+          <div class="sup-tag" id="dTag"></div>
+          <h1 id="dName" style="margin:10px 0 14px"></h1>
+          <p id="dDesc" style="font-size:1rem;margin-bottom:28px"></p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary btn-lg" onclick="openModal()" data-i18n="contact_sup">Contact Supplier</button>
+            <button class="btn btn-secondary btn-lg" onclick="openModal('size')" data-i18n="ask_size">Ask about size</button>
+          </div>
+          <div class="detail-info-grid">
+            <div class="info-cell"><label data-i18n="info_cat">Category</label><span id="dCat">—</span></div>
+            <div class="info-cell"><label data-i18n="info_loc">Location</label><span id="dLoc">—</span></div>
+            <div class="info-cell"><label data-i18n="info_comm">Communication</label><span id="dComm">—</span></div>
+            <div class="info-cell"><label data-i18n="info_type">Type</label><span id="dType">—</span></div>
+            <div class="info-cell"><label>MOQ</label><span id="dMoq">—</span></div>
+            <div class="info-cell"><label data-i18n="info_price">Pricing</label><span data-i18n="on_request">On request</span></div>
+          </div>
+          <div class="return-notice" style="margin-top:20px">
+            <span class="return-notice-icon">⚠️</span>
+            <span data-i18n="return_notice">Returns may be difficult due to international shipping. Please confirm size and details carefully before ordering.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="label" data-i18n="products_label">Products</div>
+      <h2 style="margin-bottom:32px" data-i18n="products_title">Product Catalog</h2>
+      <div class="products-grid" id="dProducts"></div>
+    </div>
+  </section>
+
+  <!-- SHIPPING & LOGISTICS -->
+  <section class="section-sm" style="padding-top:0">
+    <div class="container">
+      <div class="shipping-box">
+        <h4>🚢 <span data-i18n="shipping_title">Shipping & Logistics</span></h4>
+        <p data-i18n="shipping_text">Suppliers usually ship through third-party cargo services. Buyers and suppliers agree on delivery methods and terms directly. MARO is not involved in logistics or shipping.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section-sm" style="padding-top:0">
+    <div class="container">
+      <div class="label" data-i18n="how_label">Process</div>
+      <h2 style="margin-bottom:36px" data-i18n="how_title">How it works</h2>
+      <div class="how-steps">
+        <div class="step-item"><div class="step-num">1</div><h4 data-i18n="step1">Send Inquiry</h4><p data-i18n="step1d">Send a direct inquiry through MARO</p></div>
+        <div class="step-item"><div class="step-num">2</div><h4 data-i18n="step2">Get Response</h4><p data-i18n="step2d">Supplier responds with pricing and details</p></div>
+        <div class="step-item"><div class="step-num">3</div><h4 data-i18n="step3">Agree Directly</h4><p data-i18n="step3d">Negotiate terms directly with the supplier</p></div>
+        <div class="step-item"><div class="step-num">4</div><h4 data-i18n="step4">Arrange Delivery</h4><p data-i18n="step4d">Coordinate shipping independently</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div style="padding-bottom:64px">
+    <div class="container">
+      <div class="disclaimer"><span class="disclaimer-icon">ℹ️</span><div><strong data-i18n="disclaimer_title">Important Notice</strong><span data-i18n="disclaimer_text">MARO is not a seller, marketplace, payment provider, or shipping company. We only provide supplier listing and communication support. All transactions are handled directly between buyer and supplier.</span></div></div>
+    </div>
+  </div>
+  <footer>
+    <div class="container"><div class="footer-bottom" style="border:none;padding:0"><p>© 2025 MARO. <span data-i18n="footer_rights">All rights reserved.</span></p></div></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════
+     PAGE: LIST YOUR BUSINESS
+══════════════════════════════════════ -->
+<div class="page" id="page-list">
+  <section class="list-hero">
+    <div class="hero-gradient"></div>
+    <div class="hero-dots"></div>
+    <div class="list-hero-content container">
+      <div class="hero-eyebrow" style="margin:0 auto 24px" data-i18n="list_eyebrow">For Suppliers</div>
+      <h1 style="margin-bottom:18px" data-i18n="list_title">Get international inquiries<br>without barriers</h1>
+      <p style="font-size:1.05rem;max-width:500px;margin:0 auto 40px" data-i18n="list_sub">Create your supplier page, showcase your products, and start receiving direct inquiries from buyers worldwide.</p>
+      <button class="btn btn-primary btn-lg" onclick="openModal()" data-i18n="apply_btn">Apply to List</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="label" data-i18n="benefits_label">Benefits</div>
+      <h2 class="aos" style="margin-bottom:12px" data-i18n="benefits_title">Everything you need to get discovered</h2>
+      <p class="aos d1" style="margin-bottom:0;max-width:500px" data-i18n="benefits_sub">A simple, focused platform built for international supplier discovery.</p>
+      <div class="benefits-grid">
+        <div class="benefit-card aos d1"><div class="ben-num">01</div><h3 data-i18n="ben1_title">Create Your Page</h3><p data-i18n="ben1_desc">Professional supplier profile with your brand, products, and contact information — ready in minutes.</p></div>
+        <div class="benefit-card aos d2"><div class="ben-num">02</div><h3 data-i18n="ben2_title">Show Products</h3><p data-i18n="ben2_desc">List your products with images, descriptions, and minimum order quantities to attract the right buyers.</p></div>
+        <div class="benefit-card aos d3"><div class="ben-num">03</div><h3 data-i18n="ben3_title">Receive Inquiries</h3><p data-i18n="ben3_desc">International buyers send direct inquiries straight to you — no platform fees, no commissions.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="label" data-i18n="pricing_label">Pricing</div>
+      <h2 class="aos" style="margin-bottom:12px" data-i18n="pricing_title">Simple, transparent pricing</h2>
+      <p class="aos d1" style="margin-bottom:40px" data-i18n="pricing_sub">One-time setup with optional monthly updates. No hidden fees.</p>
+      <div class="pricing-grid">
+        <div class="price-card featured aos d1">
+          <div class="sup-tag" data-i18n="plan1_tag">Starter Listing</div>
+          <h3 data-i18n="plan1_name">One-Time Setup</h3>
+          <div class="price-amount">$30–50<small data-i18n="plan1_unit"> / one-time</small></div>
+          <ul class="price-features">
+            <li data-i18n="plan1_f1">Professional supplier page</li>
+            <li data-i18n="plan1_f2">Up to 10 product listings</li>
+            <li data-i18n="plan1_f3">English product descriptions</li>
+            <li data-i18n="plan1_f4">Direct contact buttons</li>
+            <li data-i18n="plan1_f5">Included in supplier directory</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="openModal()" data-i18n="apply_btn">Apply to List</button>
+        </div>
+        <div class="price-card aos d2">
+          <div class="sup-tag" data-i18n="plan2_tag">Ongoing</div>
+          <h3 data-i18n="plan2_name">Monthly Updates</h3>
+          <div class="price-amount">$10–20<small data-i18n="plan2_unit"> / month</small></div>
+          <ul class="price-features">
+            <li data-i18n="plan2_f1">Monthly content updates</li>
+            <li data-i18n="plan2_f2">Priority support</li>
+            <li data-i18n="plan2_f3">Product catalog changes</li>
+            <li data-i18n="plan2_f4">Profile optimization</li>
+          </ul>
+          <button class="btn btn-secondary" style="width:100%;justify-content:center" onclick="openModal()" data-i18n="contact_us">Contact Us</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-inner">
+        <h2 data-i18n="list_cta_title">Ready to reach international buyers?</h2>
+        <p data-i18n="list_cta_sub">Join MARO and get discovered by buyers from around the world.</p>
+        <button class="btn btn-primary btn-lg" onclick="openModal()" data-i18n="apply_btn">Apply to List</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border:none;padding:0"><p>© 2025 MARO. <span data-i18n="footer_rights">All rights reserved.</span></p></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// DATA  (editable — mirrors suppliers.ts)
+// ══════════════════════════════════════
+const SUPPLIERS = [
+  {
+    id:"sole-king",name:"SoleKing Factory",category:"sneakers",
+    type:"Wholesale",moq:"50 pairs",location:"Guangzhou, China",comm:"WhatsApp / WeChat",
+    img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&h=700&fit=crop",
+    desc:"Premium sneaker manufacturer with 15+ years experience. Specializing in running, basketball and lifestyle footwear for global brands.",
+    products:[
+      {id:"p1",name:"Air Runner Pro",desc:"High-performance running shoe with reactive foam sole.",img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pairs",quality:"Standard to Premium",
+       sizeChart:[{size:"38",length:"24.5",insole:"25"},{size:"39",length:"25",insole:"25.5"},{size:"40",length:"25.5",insole:"26"},{size:"41",length:"26",insole:"26.5"},{size:"42",length:"26.5",insole:"27"},{size:"43",length:"27",insole:"27.5"},{size:"44",length:"27.5",insole:"28"}]},
+      {id:"p2",name:"Street Classic Low",desc:"Retro lifestyle leather sneaker, clean silhouette.",img:"https://images.unsplash.com/photo-1579338559194-a162d19bf842?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"30 pairs",quality:"Premium",sizeChart:[{size:"38",length:"24.5",insole:"25"},{size:"40",length:"25.5",insole:"26"},{size:"42",length:"26.5",insole:"27"},{size:"44",length:"27.5",insole:"28"}]},
+      {id:"p3",name:"Hoop Force Hi",desc:"Basketball performance shoe with ankle support.",img:"https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pairs",quality:"Standard",sizeChart:[{size:"40",length:"25.5",insole:"26"},{size:"42",length:"26.5",insole:"27"},{size:"44",length:"27.5",insole:"28"},{size:"46",length:"29",insole:"29.5"}]},
+    ]
+  },
+  {
+    id:"urban-thread",name:"UrbanThread Co.",category:"streetwear",
+    type:"Wholesale",moq:"100 pcs",location:"Shanghai, China",comm:"Email / WhatsApp",
+    img:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700&h=700&fit=crop",
+    desc:"Contemporary streetwear manufacturer producing hoodies, tees, and cargo pants for global brands.",
+    products:[
+      {id:"p1",name:"Oversized Hoodie",desc:"Drop shoulder unisex heavyweight hoodie, 400 GSM.",img:"https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=400&h=400&fit=crop",type:"Wholesale",moq:"100 pcs",quality:"Standard to Premium",
+       sizeChart:[{size:"S",length:"68",chest:"116",shoulder:"62"},{size:"M",length:"70",chest:"120",shoulder:"64"},{size:"L",length:"72",chest:"124",shoulder:"66"},{size:"XL",length:"74",chest:"128",shoulder:"68"},{size:"2XL",length:"76",chest:"132",shoulder:"70"}]},
+      {id:"p2",name:"Graphic Tee",desc:"100% cotton 220 GSM tee, ready for custom print.",img:"https://images.unsplash.com/photo-1562157873-818bc0726f68?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"50 pcs",quality:"Standard",sizeChart:[{size:"S",length:"68",chest:"98",shoulder:"44"},{size:"M",length:"70",chest:"102",shoulder:"46"},{size:"L",length:"72",chest:"106",shoulder:"48"},{size:"XL",length:"74",chest:"110",shoulder:"50"}]},
+      {id:"p3",name:"Cargo Pants",desc:"Multi-pocket 6-pocket cargo trousers, relaxed fit.",img:"https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=400&h=400&fit=crop",type:"Wholesale",moq:"100 pcs",quality:"Standard",sizeChart:[{size:"S",length:"100",waist:"76",hip:"98"},{size:"M",length:"102",waist:"80",hip:"102"},{size:"L",length:"104",waist:"84",hip:"106"},{size:"XL",length:"106",waist:"88",hip:"110"}]},
+    ]
+  },
+  {
+    id:"active-pro",name:"ActivePro Group",category:"sportswear",
+    type:"Wholesale",moq:"100 sets",location:"Dongguan, China",comm:"WhatsApp / Telegram",
+    img:"https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=700&h=700&fit=crop",
+    desc:"High-performance sportswear manufacturer using advanced moisture-wicking and compression fabrics.",
+    products:[
+      {id:"p1",name:"Compression Set",desc:"Full compression training set, 4-way stretch.",img:"https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=400&h=400&fit=crop",type:"Wholesale",moq:"100 sets",quality:"Standard to Premium",
+       sizeChart:[{size:"XS",length:"65",chest:"82",hip:"88"},{size:"S",length:"67",chest:"86",hip:"92"},{size:"M",length:"69",chest:"90",hip:"96"},{size:"L",length:"71",chest:"94",hip:"100"},{size:"XL",length:"73",chest:"98",hip:"104"}]},
+      {id:"p2",name:"Track Jacket",desc:"Lightweight wind-resistant performance jacket.",img:"https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pcs",quality:"Standard",sizeChart:[{size:"S",length:"66",chest:"102",shoulder:"44"},{size:"M",length:"68",chest:"106",shoulder:"46"},{size:"L",length:"70",chest:"110",shoulder:"48"},{size:"XL",length:"72",chest:"114",shoulder:"50"}]},
+      {id:"p3",name:"Gym Shorts",desc:"4-way stretch shorts with inner liner and pocket.",img:"https://images.unsplash.com/photo-1593079831268-3381b0db4a77?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"100 pcs",quality:"Basic to Standard",sizeChart:[{size:"S",length:"48",waist:"72"},{size:"M",length:"50",waist:"76"},{size:"L",length:"52",waist:"80"},{size:"XL",length:"54",waist:"84"}]},
+    ]
+  },
+  {
+    id:"femme-luxe",name:"Femme Luxe Mfg.",category:"womens",
+    type:"Wholesale / Retail",moq:"50 pcs",location:"Hangzhou, China",comm:"WeChat / Email",
+    img:"https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=700&h=700&fit=crop",
+    desc:"Elegant women's clothing manufacturer offering dresses, blazers, and seasonal collections for boutiques and brands.",
+    products:[
+      {id:"p1",name:"Silk Midi Dress",desc:"Elegant silk-blend midi dress, fluid drape.",img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"50 pcs",quality:"Premium",
+       sizeChart:[{size:"XS",length:"108",bust:"84",waist:"66"},{size:"S",length:"110",bust:"88",waist:"70"},{size:"M",length:"112",bust:"92",waist:"74"},{size:"L",length:"114",bust:"96",waist:"78"}]},
+      {id:"p2",name:"Structured Blazer",desc:"Tailored single-button office blazer.",img:"https://images.unsplash.com/photo-1571513722275-4b41940f54b8?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pcs",quality:"Standard to Premium",sizeChart:[{size:"XS",chest:"88",shoulder:"38"},{size:"S",chest:"92",shoulder:"40"},{size:"M",chest:"96",shoulder:"42"},{size:"L",chest:"100",shoulder:"44"}]},
+      {id:"p3",name:"Linen Co-ord Set",desc:"Relaxed linen two-piece, breathable summer fabric.",img:"https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"50 sets",quality:"Standard",sizeChart:[{size:"XS",chest:"88",waist:"66",hip:"92"},{size:"S",chest:"92",waist:"70",hip:"96"},{size:"M",chest:"96",waist:"74",hip:"100"},{size:"L",chest:"100",waist:"78",hip:"104"}]},
+    ]
+  },
+  {
+    id:"luxe-acc",name:"Luxe Accessories Int.",category:"accessories",
+    type:"Wholesale",moq:"100 pcs",location:"Yiwu, China",comm:"WhatsApp / Email",
+    img:"https://images.unsplash.com/photo-1608228088998-57828365d486?w=700&h=700&fit=crop",
+    desc:"Wholesale accessories manufacturer specializing in bags, belts, hats and fashion jewelry for international labels.",
+    products:[
+      {id:"p1",name:"Canvas Tote",desc:"Heavy-duty waxed canvas tote, internal zip pocket.",img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop",type:"Wholesale",moq:"100 pcs",quality:"Standard",sizeChart:[]},
+      {id:"p2",name:"Full-Grain Belt",desc:"Vegetable-tanned full-grain leather belt.",img:"https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=400&h=400&fit=crop",type:"Wholesale",moq:"200 pcs",quality:"Premium",sizeChart:[]},
+      {id:"p3",name:"Structured Snapback",desc:"6-panel structured snapback, embroidery ready.",img:"https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"100 pcs",quality:"Standard",sizeChart:[]},
+    ]
+  },
+  {
+    id:"kick-start",name:"KickStart Footwear",category:"sneakers",
+    type:"Wholesale",moq:"50 pairs",location:"Jinjiang, China",comm:"WhatsApp / WeChat",
+    img:"https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=700&h=700&fit=crop",
+    desc:"Athletic and casual footwear factory with OEM and ODM capabilities for global labels and private brands.",
+    products:[
+      {id:"p1",name:"Chunky Platform Trainer",desc:"Chunky EVA sole lifestyle trainer, OEM available.",img:"https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pairs",quality:"Standard to Premium",sizeChart:[{size:"38",length:"24.5",insole:"25"},{size:"40",length:"25.5",insole:"26"},{size:"42",length:"26.5",insole:"27"},{size:"44",length:"27.5",insole:"28"}]},
+      {id:"p2",name:"Slip-On Canvas",desc:"Minimalist vulcanised canvas slip-on.",img:"https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=400&h=400&fit=crop",type:"Wholesale / Retail",moq:"100 pairs",quality:"Basic to Standard",sizeChart:[{size:"36",length:"23",insole:"23.5"},{size:"38",length:"24.5",insole:"25"},{size:"40",length:"25.5",insole:"26"},{size:"42",length:"26.5",insole:"27"}]},
+      {id:"p3",name:"Knit Tech Runner",desc:"Engineered knit upper, lightweight technical runner.",img:"https://images.unsplash.com/photo-1539185441755-769473a23570?w=400&h=400&fit=crop",type:"Wholesale",moq:"50 pairs",quality:"Premium",sizeChart:[{size:"39",length:"25",insole:"25.5"},{size:"41",length:"26",insole:"26.5"},{size:"43",length:"27",insole:"27.5"},{size:"45",length:"28.5",insole:"29"}]},
+    ]
+  }
+];
+
+// ══════════════════════════════════════
+// I18N
+// ══════════════════════════════════════
+const T = {
+en:{
+  nav_suppliers:"Suppliers",nav_list:"List Your Business",
+  hero_eyebrow:"Supplier Discovery Platform",
+  hero_title:"Find <em>Direct Suppliers</em> Without Barriers",
+  hero_sub:"MARO helps international buyers discover selected suppliers and contact them directly. No middlemen. No barriers.",
+  hero_btn1:"Browse Suppliers",hero_btn2:"List Your Business",
+  trust1:"Direct contact",trust2:"No middlemen",trust3:"Transparent communication",
+  problem_label:"The Challenge",problem_title:"Global supplier communication<br>is broken",
+  problem_sub:"Buyers struggle to find verified suppliers and communicate effectively across borders.",
+  prob1_title:"Hard to find real suppliers",prob1_desc:"Search engines are flooded with brokers making it nearly impossible to find actual manufacturers.",
+  prob2_title:"Communication barriers",prob2_desc:"Language gaps, time zones, and unclear contact methods slow every step of supplier communication.",
+  prob3_title:"No simple contact method",prob3_desc:"Most platforms hide supplier contacts behind paywalls or require lengthy registration processes.",
+  solution_label:"Our Approach",solution_title:"MARO makes supplier access simple",
+  feat1_title:"Create your supplier page",feat1_desc:"Build a clean profile with your products and contact details.",
+  feat2_title:"Showcase your products",feat2_desc:"Upload product images, descriptions, and details for buyers.",
+  feat3_title:"Receive direct inquiries",feat3_desc:"Buyers send requests — you respond directly. No platform in the middle.",
+  cat_label:"Categories",cat_title:"Browse by Category",cat_sub:"Verified suppliers across the most-requested product categories.",
+  cat_all:"All",cat_sneakers:"Sneakers",cat_streetwear:"Streetwear",cat_womens:"Women's Clothing",cat_sportswear:"Sportswear",cat_accessories:"Accessories",
+  view_all:"View All Suppliers →",
+  trust_label:"Why MARO",trust_title:"Built for direct and transparent communication",
+  trustp1_title:"Direct supplier contact",trustp1_desc:"Every supplier provides verified contact info. Reach them straight from the platform.",
+  trustp2_title:"Clear product visibility",trustp2_desc:"Real product photos, measurements, and MOQ info so you know exactly what you're inquiring about.",
+  trustp3_title:"No hidden process",trustp3_desc:"No surprise fees, no locked contacts, no mandatory registration before you can reach a supplier.",
+  cta_title:"Get discovered by international buyers",cta_sub:"List your business on MARO and receive direct inquiries from buyers worldwide.",
+  cta_btn:"List Your Business",
+  disclaimer_title:"Important Notice",
+  disclaimer_text:"MARO is not a seller, marketplace, payment provider, or shipping company. We only provide supplier listing and communication support. All transactions are handled directly between buyer and supplier.",
+  footer_desc:"Supplier discovery and communication platform for international buyers.",
+  footer_platform:"Platform",footer_categories:"Categories",footer_legal:"Legal",
+  footer_disclaimer:"Disclaimer",footer_privacy:"Privacy Policy",footer_rights:"All rights reserved.",
+  sup_label:"Directory",sup_title:"Browse Suppliers",
+  sup_sub:"Discover verified suppliers across fashion, footwear and accessories.",
+  search_ph:"Search suppliers...",search_btn:"Search",
+  back_sup:"Back to Suppliers",
+  contact_sup:"Contact Supplier",ask_size:"Ask about size",ask_price:"Ask Price",
+  send_inquiry:"Send Inquiry",
+  info_cat:"Category",info_loc:"Location",info_comm:"Communication",info_type:"Type",info_price:"Pricing",on_request:"On request",
+  return_notice:"Returns may be difficult due to international shipping. Please confirm size and details carefully before ordering.",
+  products_label:"Products",products_title:"Product Catalog",
+  shipping_title:"Shipping & Logistics",
+  shipping_text:"Suppliers usually ship through third-party cargo services. Buyers and suppliers agree on delivery methods and terms directly. MARO is not involved in logistics or shipping.",
+  size_title:"📏 Size Information",size_warn:"Sizes may vary depending on the supplier. Please check measurements carefully before ordering.",
+  how_label:"Process",how_title:"How it works",
+  step1:"Send Inquiry",step1d:"Send a direct inquiry through MARO",
+  step2:"Get Response",step2d:"Supplier responds with pricing and details",
+  step3:"Agree Directly",step3d:"Negotiate terms directly with the supplier",
+  step4:"Arrange Delivery",step4d:"Coordinate shipping independently",
+  list_eyebrow:"For Suppliers",list_title:"Get international inquiries<br>without barriers",
+  list_sub:"Create your supplier page, showcase your products, and start receiving direct inquiries from buyers worldwide.",
+  apply_btn:"Apply to List",
+  benefits_label:"Benefits",benefits_title:"Everything you need to get discovered",benefits_sub:"A simple, focused platform built for international supplier discovery.",
+  ben1_title:"Create Your Page",ben1_desc:"Professional supplier profile — ready in minutes.",
+  ben2_title:"Show Products",ben2_desc:"List products with images, descriptions, and minimum order quantities.",
+  ben3_title:"Receive Inquiries",ben3_desc:"Buyers send direct inquiries straight to you. No fees, no commissions.",
+  pricing_label:"Pricing",pricing_title:"Simple, transparent pricing",pricing_sub:"One-time setup with optional monthly updates. No hidden fees.",
+  plan1_tag:"Starter",plan1_name:"One-Time Setup",plan1_unit:" / one-time",
+  plan1_f1:"Professional supplier page",plan1_f2:"Up to 10 product listings",plan1_f3:"English product descriptions",plan1_f4:"Direct contact buttons",plan1_f5:"Included in directory",
+  plan2_tag:"Ongoing",plan2_name:"Monthly Updates",plan2_unit:" / month",
+  plan2_f1:"Monthly content updates",plan2_f2:"Priority support",plan2_f3:"Product catalog changes",plan2_f4:"Profile optimization",
+  contact_us:"Contact Us",
+  list_cta_title:"Ready to reach international buyers?",list_cta_sub:"Join MARO and get discovered by buyers from around the world.",
+  modal_title:"Send Inquiry",
+  modal_note:"MARO will pass your inquiry to the supplier. You will be contacted directly. No payments or commitments required.",
+  field_product:"Product / Interest",field_qty:"Quantity",field_country:"Country",
+  field_height:"Your Height (cm)",field_weight:"Your Weight (kg)",
+  field_fit:"Preferred Fit",fit_slim:"Slim",fit_regular:"Regular",fit_loose:"Loose / Oversized",
+  field_contact:"Your Contact (email / Telegram / WhatsApp)",field_message:"Message",
+  modal_submit:"Send Inquiry",
+  success_title:"Request sent!",success_text:"Your request has been sent. MARO will connect you with the supplier.",
+  success_close:"Close",view_supplier:"View Supplier",
+},
+ru:{
+  nav_suppliers:"Поставщики",nav_list:"Разместить бизнес",
+  hero_eyebrow:"Платформа поиска поставщиков",
+  hero_title:"Найдите <em>прямых поставщиков</em> без барьеров",
+  hero_sub:"MARO помогает международным покупателям находить проверенных поставщиков и связываться с ними напрямую.",
+  hero_btn1:"Смотреть поставщиков",hero_btn2:"Разместить бизнес",
+  trust1:"Прямой контакт",trust2:"Без посредников",trust3:"Прозрачная коммуникация",
+  problem_label:"Проблема",problem_title:"Глобальная коммуникация<br>с поставщиками нарушена",
+  problem_sub:"Покупатели с трудом находят проверенных поставщиков и испытывают трудности в общении через границы.",
+  prob1_title:"Сложно найти реальных поставщиков",prob1_desc:"Платформы переполнены брокерами и посредниками, что делает почти невозможным найти реального производителя.",
+  prob2_title:"Языковые барьеры",prob2_desc:"Языковые различия, часовые пояса и неясные контакты замедляют каждый шаг коммуникации.",
+  prob3_title:"Нет простого способа связи",prob3_desc:"Большинство платформ прячут контакты за платные стены или требуют длительную регистрацию.",
+  solution_label:"Наш подход",solution_title:"MARO делает доступ к поставщикам простым",
+  feat1_title:"Создайте страницу поставщика",feat1_desc:"Создайте чистый профиль с вашими продуктами и контактными данными.",
+  feat2_title:"Покажите продукты",feat2_desc:"Загрузите изображения продуктов, описания и детали для покупателей.",
+  feat3_title:"Получайте прямые запросы",feat3_desc:"Покупатели отправляют запросы — вы отвечаете напрямую.",
+  cat_label:"Категории",cat_title:"Обзор по категориям",cat_sub:"Проверенные поставщики в самых востребованных категориях.",
+  cat_all:"Все",cat_sneakers:"Кроссовки",cat_streetwear:"Стритвир",cat_womens:"Женская одежда",cat_sportswear:"Спортивная одежда",cat_accessories:"Аксессуары",
+  view_all:"Все поставщики →",
+  trust_label:"Почему MARO",trust_title:"Создано для прямой и прозрачной коммуникации",
+  trustp1_title:"Прямой контакт",trustp1_desc:"Каждый поставщик предоставляет проверенные контакты. Свяжитесь прямо с платформы.",
+  trustp2_title:"Чёткая видимость продуктов",trustp2_desc:"Реальные фото, размеры и MOQ — вы знаете, что запрашиваете.",
+  trustp3_title:"Без скрытых процессов",trustp3_desc:"Никаких неожиданных платежей, закрытых контактов и обязательной регистрации.",
+  cta_title:"Получайте запросы от международных покупателей",cta_sub:"Разместите бизнес на MARO и получайте прямые запросы со всего мира.",
+  cta_btn:"Разместить бизнес",
+  disclaimer_title:"Важное уведомление",
+  disclaimer_text:"MARO не является продавцом, торговой площадкой, платёжным провайдером или транспортной компанией. Мы только предоставляем листинг поставщиков и поддержку коммуникации. Все сделки осуществляются напрямую между покупателем и поставщиком.",
+  footer_desc:"Платформа поиска поставщиков и коммуникации для международных покупателей.",
+  footer_platform:"Платформа",footer_categories:"Категории",footer_legal:"Правовая информация",
+  footer_disclaimer:"Отказ от ответственности",footer_privacy:"Конфиденциальность",footer_rights:"Все права защищены.",
+  sup_label:"Каталог",sup_title:"Обзор поставщиков",sup_sub:"Откройте проверенных поставщиков в категориях одежды, обуви и аксессуаров.",
+  search_ph:"Поиск поставщиков...",search_btn:"Поиск",
+  back_sup:"Назад к поставщикам",
+  contact_sup:"Связаться с поставщиком",ask_size:"Спросить о размере",ask_price:"Запросить цену",
+  send_inquiry:"Отправить запрос",
+  info_cat:"Категория",info_loc:"Местоположение",info_comm:"Тип связи",info_type:"Тип",info_price:"Стоимость",on_request:"По запросу",
+  return_notice:"Возврат товара может быть затруднён из-за международной доставки. Пожалуйста, уточните размер и детали перед заказом.",
+  products_label:"Продукты",products_title:"Каталог продукции",
+  shipping_title:"Доставка и логистика",
+  shipping_text:"Поставщики обычно отправляют товар через сторонние грузовые службы. Покупатель и поставщик договариваются об условиях доставки напрямую. MARO не участвует в логистике.",
+  size_title:"📏 Информация о размерах",size_warn:"Размеры могут отличаться у разных поставщиков. Пожалуйста, внимательно изучите таблицу перед заказом.",
+  how_label:"Процесс",how_title:"Как это работает",
+  step1:"Отправьте запрос",step1d:"Отправьте прямой запрос через MARO",
+  step2:"Получите ответ",step2d:"Поставщик отвечает напрямую с ценами",
+  step3:"Договоритесь напрямую",step3d:"Согласуйте условия с поставщиком",
+  step4:"Организуйте доставку",step4d:"Координируйте доставку самостоятельно",
+  list_eyebrow:"Для поставщиков",list_title:"Получайте международные запросы<br>без барьеров",
+  list_sub:"Создайте страницу поставщика, представьте свои продукты и начните получать прямые запросы от покупателей со всего мира.",
+  apply_btn:"Подать заявку",
+  benefits_label:"Преимущества",benefits_title:"Всё необходимое для того, чтобы вас нашли",benefits_sub:"Простая, целенаправленная платформа для международного поиска поставщиков.",
+  ben1_title:"Создайте свою страницу",ben1_desc:"Профессиональный профиль поставщика — готов за минуты.",
+  ben2_title:"Покажите продукты",ben2_desc:"Разместите продукты с изображениями и минимальным заказом.",
+  ben3_title:"Получайте запросы",ben3_desc:"Покупатели присылают запросы прямо вам. Без комиссий.",
+  pricing_label:"Тарифы",pricing_title:"Простые и прозрачные тарифы",pricing_sub:"Единовременная настройка с возможностью ежемесячных обновлений. Без скрытых платежей.",
+  plan1_tag:"Стартер",plan1_name:"Единовременная настройка",plan1_unit:" / единовременно",
+  plan1_f1:"Профессиональная страница поставщика",plan1_f2:"До 10 листингов продуктов",plan1_f3:"Описания продуктов на английском",plan1_f4:"Кнопки прямого контакта",plan1_f5:"Включение в каталог",
+  plan2_tag:"Ежемесячно",plan2_name:"Ежемесячные обновления",plan2_unit:" / мес",
+  plan2_f1:"Ежемесячные обновления контента",plan2_f2:"Приоритетная поддержка",plan2_f3:"Изменения в каталоге",plan2_f4:"Оптимизация профиля",
+  contact_us:"Связаться с нами",
+  list_cta_title:"Готовы работать с международными покупателями?",list_cta_sub:"Присоединяйтесь к MARO и получайте запросы со всего мира.",
+  modal_title:"Отправить запрос",
+  modal_note:"MARO передаст ваш запрос поставщику. Вы будете связаны напрямую. Никаких платежей и обязательств.",
+  field_product:"Продукт / Интерес",field_qty:"Количество",field_country:"Страна",
+  field_height:"Ваш рост (см)",field_weight:"Ваш вес (кг)",
+  field_fit:"Предпочтительная посадка",fit_slim:"Облегающая",fit_regular:"Свободная",fit_loose:"Свободная / Оверсайз",
+  field_contact:"Ваш контакт (email / Telegram / WhatsApp)",field_message:"Сообщение",
+  modal_submit:"Отправить запрос",
+  success_title:"Запрос отправлен!",success_text:"Ваш запрос отправлен. MARO свяжет вас с поставщиком.",
+  success_close:"Закрыть",view_supplier:"Смотреть поставщика",
+},
+zh:{
+  nav_suppliers:"供应商",nav_list:"注册企业",
+  hero_eyebrow:"供应商发现平台",hero_title:"<em>无障碍</em>找到直接供应商",
+  hero_sub:"MARO帮助国际买家发现精选供应商并直接联系。无中间商，无障碍。",
+  hero_btn1:"浏览供应商",hero_btn2:"注册企业",
+  trust1:"直接联系",trust2:"无中间商",trust3:"透明沟通",
+  problem_label:"挑战",problem_title:"全球供应商沟通<br>存在问题",
+  problem_sub:"买家难以找到经过验证的供应商并进行跨境有效沟通。",
+  prob1_title:"难以找到真实供应商",prob1_desc:"平台充斥着经纪人，几乎不可能找到实际制造商。",
+  prob2_title:"沟通障碍",prob2_desc:"语言差距、不同时区和不清晰的联系方式减慢了每一步。",
+  prob3_title:"没有简单的联系方式",prob3_desc:"大多数平台在付费墙后隐藏供应商联系方式。",
+  solution_label:"我们的方法",solution_title:"MARO让供应商访问变得简单",
+  feat1_title:"创建您的供应商页面",feat1_desc:"建立一个包含您的产品和联系方式的简洁档案。",
+  feat2_title:"展示您的产品",feat2_desc:"为买家上传产品图片、描述和详情。",
+  feat3_title:"接收直接询价",feat3_desc:"买家发送请求——您直接响应。",
+  cat_label:"类别",cat_title:"按类别浏览",cat_sub:"涵盖最受欢迎产品类别的经过验证的供应商。",
+  cat_all:"全部",cat_sneakers:"运动鞋",cat_streetwear:"街头服饰",cat_womens:"女装",cat_sportswear:"运动服",cat_accessories:"配饰",
+  view_all:"查看所有供应商 →",
+  trust_label:"为什么选择MARO",trust_title:"为直接透明的沟通而建",
+  trustp1_title:"直接供应商联系",trustp1_desc:"每位供应商提供经过验证的联系信息。直接从平台联系他们。",
+  trustp2_title:"清晰的产品可见性",trustp2_desc:"真实产品照片、测量数据和最低订购量。",
+  trustp3_title:"无隐藏流程",trustp3_desc:"无意外费用，无锁定联系方式，无强制注册。",
+  cta_title:"被国际买家发现",cta_sub:"在MARO上列出您的业务，接收来自全球买家的直接询价。",
+  cta_btn:"注册企业",
+  disclaimer_title:"重要声明",disclaimer_text:"MARO不是卖家、市场、支付提供商或运输公司。我们只提供供应商列表和沟通支持。所有交易直接在买家和供应商之间处理。",
+  footer_desc:"国际买家的供应商发现和沟通平台。",
+  footer_platform:"平台",footer_categories:"类别",footer_legal:"法律",
+  footer_disclaimer:"免责声明",footer_privacy:"隐私政策",footer_rights:"版权所有。",
+  sup_label:"目录",sup_title:"浏览供应商",sup_sub:"发现时装、鞋类和配饰类别的经过验证的供应商。",
+  search_ph:"搜索供应商...",search_btn:"搜索",
+  back_sup:"返回供应商",contact_sup:"联系供应商",ask_size:"询问尺码",ask_price:"询价",
+  send_inquiry:"发送询价",
+  info_cat:"类别",info_loc:"位置",info_comm:"沟通方式",info_type:"类型",info_price:"价格",on_request:"按要求",
+  return_notice:"由于国际运输，退货可能比较困难。请在订购前仔细确认尺码和详情。",
+  products_label:"产品",products_title:"产品目录",
+  shipping_title:"运输和物流",shipping_text:"供应商通常通过第三方货运服务发货。买家和供应商直接商定配送方式和条款。",
+  size_title:"📏 尺码信息",size_warn:"尺码可能因供应商而异。请在订购前仔细检查测量数据。",
+  how_label:"流程",how_title:"如何运作",
+  step1:"发送询价",step1d:"通过MARO直接发送询价",
+  step2:"获得回复",step2d:"供应商直接回复价格",
+  step3:"直接协议",step3d:"直接与供应商协商条款",
+  step4:"安排交货",step4d:"独立协调运输",
+  list_eyebrow:"供应商专区",list_title:"无障碍获得<br>国际询价",
+  list_sub:"创建您的供应商页面，展示您的产品，并开始接收来自全球买家的直接询价。",
+  apply_btn:"申请列入",
+  benefits_label:"优势",benefits_title:"获得发现所需的一切",benefits_sub:"专为国际供应商发现而构建的简单平台。",
+  ben1_title:"创建您的页面",ben1_desc:"专业供应商档案，几分钟内即可完成。",
+  ben2_title:"展示产品",ben2_desc:"列出产品，包含图像和最小订购量。",
+  ben3_title:"接收询价",ben3_desc:"买家直接向您发送询价，无平台费，无佣金。",
+  pricing_label:"定价",pricing_title:"简单透明的定价",pricing_sub:"一次性设置，可选月度更新。",
+  plan1_tag:"入门",plan1_name:"一次性设置",plan1_unit:" / 一次性",
+  plan1_f1:"专业供应商页面",plan1_f2:"最多10个产品",plan1_f3:"英语产品描述",plan1_f4:"直接联系按钮",plan1_f5:"包含在目录中",
+  plan2_tag:"持续",plan2_name:"月度更新",plan2_unit:" / 月",
+  plan2_f1:"每月内容更新",plan2_f2:"优先支持",plan2_f3:"目录更改",plan2_f4:"档案优化",
+  contact_us:"联系我们",
+  list_cta_title:"准备好接触国际买家了吗？",list_cta_sub:"加入MARO，被全球买家发现。",
+  modal_title:"发送询价",modal_note:"MARO将把您的询价转发给供应商。您将被直接联系。无需支付或承诺。",
+  field_product:"产品/兴趣",field_qty:"数量",field_country:"国家",
+  field_height:"您的身高（厘米）",field_weight:"您的体重（公斤）",
+  field_fit:"首选版型",fit_slim:"修身",fit_regular:"标准",fit_loose:"宽松/超大",
+  field_contact:"您的联系方式",field_message:"留言",
+  modal_submit:"发送询价",
+  success_title:"请求已发送！",success_text:"您的请求已发送。MARO将为您与供应商建立联系。",
+  success_close:"关闭",view_supplier:"查看供应商",
+},
+kz:{
+  nav_suppliers:"Жеткізушілер",nav_list:"Бизнесті орналастыру",
+  hero_eyebrow:"Жеткізуші іздеу платформасы",hero_title:"<em>Тікелей жеткізушілерді</em> кедергісіз табыңыз",
+  hero_sub:"MARO халықаралық сатып алушыларға таңдалған жеткізушілерді табуға және олармен тікелей байланысуға көмектеседі.",
+  hero_btn1:"Жеткізушілерді қарау",hero_btn2:"Бизнесті орналастыру",
+  trust1:"Тікелей байланыс",trust2:"Делдалсыз",trust3:"Мөлдір байланыс",
+  problem_label:"Мәселе",problem_title:"Жеткізушілермен жаһандық<br>байланыс бұзылған",
+  problem_sub:"Сатып алушылар тексерілген жеткізушілерді таба алмай, шетелдік байланыста қиналады.",
+  prob1_title:"Нақты жеткізушіні табу қиын",prob1_desc:"Платформалар делдалдарға толы, нақты өндірушіні табу мүмкін емес.",
+  prob2_title:"Байланыс кедергілері",prob2_desc:"Тіл айырмашылықтары мен анық емес байланыс тәсілдері баяулатады.",
+  prob3_title:"Қарапайым байланыс жолы жоқ",prob3_desc:"Платформалар контактілерді ақылы қабырғалар артына жасырады.",
+  solution_label:"Біздің тәсіл",solution_title:"MARO жеткізушіге қолжетімділікті жеңілдетеді",
+  feat1_title:"Жеткізуші бетін жасаңыз",feat1_desc:"Өнімдеріңізбен және байланыс деректеріңізбен таза профиль жасаңыз.",
+  feat2_title:"Өнімдеріңізді таныстырыңыз",feat2_desc:"Сатып алушылар үшін өнім суреттерін, сипаттамаларды жүктеңіз.",
+  feat3_title:"Тікелей сұраулар алыңыз",feat3_desc:"Сатып алушылар сұрау жібереді — сіз тікелей жауап бересіз.",
+  cat_label:"Санаттар",cat_title:"Санат бойынша шолу",cat_sub:"Ең сұранысты өнім санаттарындағы тексерілген жеткізушілер.",
+  cat_all:"Барлығы",cat_sneakers:"Кроссовкалар",cat_streetwear:"Стриткиім",cat_womens:"Әйел киімі",cat_sportswear:"Спорт киімі",cat_accessories:"Аксессуарлар",
+  view_all:"Барлық жеткізушілерді көру →",
+  trust_label:"Неліктен MARO",trust_title:"Тікелей және мөлдір байланыс үшін жасалған",
+  trustp1_title:"Тікелей байланыс",trustp1_desc:"Әрбір жеткізуші тексерілген байланыс ақпаратын береді.",
+  trustp2_title:"Өнімдердің нақты көрінісі",trustp2_desc:"Нақты фотолар, өлшемдер және MOQ.",
+  trustp3_title:"Жасырын үрдіс жоқ",trustp3_desc:"Кенеттен төлемдер мен жабық контактілер жоқ.",
+  cta_title:"Халықаралық сатып алушылар табатын болыңыз",cta_sub:"MARO-да бизнесіңізді орналастырыңыз.",
+  cta_btn:"Бизнесті орналастыру",
+  disclaimer_title:"Маңызды ескерту",disclaimer_text:"MARO сатушы, алаң, төлем провайдері немесе тасымалдаушы емес. Барлық мәмілелер тікелей жүзеге асырылады.",
+  footer_desc:"Халықаралық сатып алушылар үшін жеткізуші іздеу платформасы.",
+  footer_platform:"Платформа",footer_categories:"Санаттар",footer_legal:"Заңдық ақпарат",
+  footer_disclaimer:"Жауапкершіліктен бас тарту",footer_privacy:"Құпиялылық",footer_rights:"Барлық құқықтар сақталған.",
+  sup_label:"Каталог",sup_title:"Жеткізушілерді шолу",sup_sub:"Сән, аяқ киім және аксессуар санаттарындағы жеткізушілерді табыңыз.",
+  search_ph:"Жеткізушілерді іздеу...",search_btn:"Іздеу",
+  back_sup:"Жеткізушілерге оралу",contact_sup:"Жеткізушімен байланысу",ask_size:"Өлшем туралы сұрау",ask_price:"Баға сұрау",
+  send_inquiry:"Сұрау жіберу",
+  info_cat:"Санат",info_loc:"Орналасуы",info_comm:"Байланыс түрі",info_type:"Түрі",info_price:"Баға",on_request:"Сұрау бойынша",
+  return_notice:"Халықаралық жеткізу себебінен қайтару қиын болуы мүмкін. Тапсырыс бергенге дейін өлшемді мұқият тексеріңіз.",
+  products_label:"Өнімдер",products_title:"Өнімдер каталогы",
+  shipping_title:"Жеткізу және логистика",shipping_text:"Жеткізушілер тауарды үшінші тарап жүк қызметтері арқылы жіберетіні анық. Жеткізу шарттарын тікелей келіссөз арқылы анықтаңыз.",
+  size_title:"📏 Өлшем туралы ақпарат",size_warn:"Өлшемдер жеткізушіге байланысты әртүрлі болуы мүмкін. Тапсырыс бергенге дейін мұқият тексеріңіз.",
+  how_label:"Үрдіс",how_title:"Қалай жұмыс істейді",
+  step1:"Сұрау жіберу",step1d:"MARO арқылы тікелей сұрау жіберіңіз",
+  step2:"Жауап алу",step2d:"Жеткізуші баға мен мәліметтермен жауап береді",
+  step3:"Тікелей келісу",step3d:"Жеткізушімен шарттарды тікелей келісіңіз",
+  step4:"Жеткізуді ұйымдастыру",step4d:"Жеткізуді өз бетіңізше үйлестіріңіз",
+  list_eyebrow:"Жеткізушілер үшін",list_title:"Халықаралық сұраулар алыңыз<br>кедергісіз",
+  list_sub:"Жеткізуші бетін жасаңыз, өнімдеріңізді таныстырыңыз.",
+  apply_btn:"Өтінім беру",
+  benefits_label:"Артықшылықтар",benefits_title:"Табылу үшін қажет нәрсенің барлығы",benefits_sub:"Халықаралық жеткізуші іздеуге арналған қарапайым платформа.",
+  ben1_title:"Бетіңізді жасаңыз",ben1_desc:"Кәсіби профиль — минуттар ішінде дайын.",
+  ben2_title:"Өнімдерді таныстырыңыз",ben2_desc:"Өнімдерді суреттер мен MOQ-пен орналастырыңыз.",
+  ben3_title:"Сұраулар алыңыз",ben3_desc:"Сатып алушылар тікелей сізге жібереді. Комиссиясыз.",
+  pricing_label:"Тарифтер",pricing_title:"Қарапайым тарифтер",pricing_sub:"Бір реттік баптаумен айлық жаңартулар.",
+  plan1_tag:"Стартер",plan1_name:"Бір реттік баптау",plan1_unit:" / бір рет",
+  plan1_f1:"Кәсіби жеткізуші беті",plan1_f2:"10-ға дейін өнім",plan1_f3:"Ағылшын тіліндегі сипаттамалар",plan1_f4:"Тікелей байланыс батырмалары",plan1_f5:"Каталогқа қосылу",
+  plan2_tag:"Ай сайын",plan2_name:"Ай сайынғы жаңартулар",plan2_unit:" / ай",
+  plan2_f1:"Ай сайынғы жаңартулар",plan2_f2:"Басымды қолдау",plan2_f3:"Каталог өзгерістері",plan2_f4:"Профиль оңтайландыру",
+  contact_us:"Бізбен байланысу",
+  list_cta_title:"Халықаралық сатып алушылармен жұмыс жасауға дайынсыз ба?",list_cta_sub:"MARO-ға қосылыңыз.",
+  modal_title:"Сұрау жіберу",modal_note:"MARO сіздің сұрауыңызды жеткізушіге жібереді. Ешқандай төлемдер талап етілмейді.",
+  field_product:"Өнім / Қызығушылық",field_qty:"Саны",field_country:"Ел",
+  field_height:"Бойыңыз (см)",field_weight:"Салмағыңыз (кг)",
+  field_fit:"Қалаулы қиым",fit_slim:"Облегающая",fit_regular:"Свободная",fit_loose:"Кең / Оверсайз",
+  field_contact:"Байланысыңыз",field_message:"Хабарлама",
+  modal_submit:"Сұрау жіберу",
+  success_title:"Сұрау жіберілді!",success_text:"Сіздің сұрауыңыз жіберілді. MARO сізді жеткізушімен байланыстырады.",
+  success_close:"Жабу",view_supplier:"Жеткізушіні көру",
+}
+};
+
+let LANG = 'ru';
+let supCatFilter = 'all';
+let homeCatFilter = 'all';
+
+function tr(k){return(T[LANG]&&T[LANG][k])||T.en[k]||k}
+
+function setLang(lang){
+  LANG=lang;
+  document.querySelectorAll('.lang-btn').forEach(b=>{
+    const map={en:'EN',zh:'中文',ru:'RU',kz:'KZ'};
+    b.classList.toggle('active',b.textContent.trim()===map[lang]);
+  });
+  applyTr();
+  renderHomeGrid();
+  renderAllGrid();
+  if(window._detailId) renderDetail(window._detailId);
+}
+
+function applyTr(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.innerHTML=tr(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{
+    el.placeholder=tr(el.getAttribute('data-i18n-ph'));
+  });
+}
+
+// ──────────────────────────────────
+// RENDER HELPERS
+// ──────────────────────────────────
+function catLabel(s){
+  const map={sneakers:'cat_sneakers',streetwear:'cat_streetwear',womens:'cat_womens',sportswear:'cat_sportswear',accessories:'cat_accessories'};
+  return tr(map[s.category])||s.category;
+}
+
+function supCardHTML(s){
+  return`<div class="sup-card aos" onclick="navigate('detail','${s.id}')">
+    <img class="sup-card-img" src="${s.img}" alt="${s.name}" loading="lazy">
+    <div class="sup-card-body">
+      <div class="sup-tag">${catLabel(s)}</div>
+      <h3>${s.name}</h3>
+      <p>${s.desc.slice(0,72)}…</p>
+      <div class="sup-meta">
+        <span class="meta-pill">${s.type}</span>
+        <span class="meta-pill">MOQ: ${s.moq}</span>
+      </div>
+      <button class="btn btn-secondary btn-sm">${tr('view_supplier')}</button>
+    </div>
+  </div>`;
+}
+
+function renderHomeGrid(cat){
+  if(cat) homeCatFilter=cat;
+  const g=document.getElementById('homeGrid'); if(!g)return;
+  const list=homeCatFilter==='all'?SUPPLIERS:SUPPLIERS.filter(s=>s.category===homeCatFilter);
+  g.innerHTML=list.slice(0,6).map(supCardHTML).join('');
+  observeAOS();
+}
+
+function filterHome(btn,cat){
+  document.querySelectorAll('#page-home .cat-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHomeGrid(cat);
+}
+
+function renderAllGrid(){
+  const g=document.getElementById('allGrid'); if(!g)return;
+  const q=(document.getElementById('supSearch')||{}).value||'';
+  let list=supCatFilter==='all'?SUPPLIERS:SUPPLIERS.filter(s=>s.category===supCatFilter);
+  if(q) list=list.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())||s.desc.toLowerCase().includes(q.toLowerCase()));
+  g.innerHTML=list.map(supCardHTML).join('');
+  observeAOS();
+}
+
+function filterAll(btn,cat){
+  supCatFilter=cat;
+  document.querySelectorAll('#page-suppliers .cat-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAllGrid();
+}
+
+// ──────────────────────────────────
+// DETAIL
+// ──────────────────────────────────
+function renderDetail(id){
+  const s=SUPPLIERS.find(x=>x.id===id); if(!s)return;
+  window._detailId=id;
+  document.getElementById('dImg').src=s.img;
+  document.getElementById('dImg').alt=s.name;
+  document.getElementById('dTag').textContent=catLabel(s);
+  document.getElementById('dName').textContent=s.name;
+  document.getElementById('dDesc').textContent=s.desc;
+  document.getElementById('dCat').textContent=catLabel(s);
+  document.getElementById('dLoc').textContent=s.location;
+  document.getElementById('dComm').textContent=s.comm;
+  document.getElementById('dType').textContent=s.type;
+  document.getElementById('dMoq').textContent=s.moq;
+
+  // products
+  const pg=document.getElementById('dProducts');
+  pg.innerHTML=s.products.map(p=>{
+    const sizeBlock=p.sizeChart&&p.sizeChart.length?`
+      <div class="size-section">
+        <h4>${tr('size_title')}</h4>
+        <p class="size-warn">${tr('size_warn')}</p>
+        ${buildSizeTable(p.sizeChart)}
+        <div style="margin-top:14px">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('size','${p.name}')">${tr('ask_size')}</button>
+        </div>
+      </div>`:'';
+    return`<div class="prod-card">
+      <img src="${p.img}" alt="${p.name}" loading="lazy">
+      <div class="prod-card-body">
+        <h4>${p.name}</h4>
+        <p>${p.desc}</p>
+        <div class="prod-meta-row">
+          <span class="prod-meta-tag">${p.type}</span>
+          <span class="prod-meta-tag">MOQ: ${p.moq}</span>
+          <span class="prod-meta-tag">${p.quality}</span>
+          <span class="prod-meta-tag">${tr('on_request')}</span>
+        </div>
+        <div class="return-notice" style="margin:8px 0">
+          <span class="return-notice-icon">⚠️</span>
+          <span style="font-size:.77rem">${tr('return_notice')}</span>
+        </div>
+        ${sizeBlock}
+        <div class="prod-btn-row" style="margin-top:12px">
+          <button class="btn btn-primary btn-sm" onclick="openModal('price','${p.name}')">${tr('ask_price')}</button>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('inquiry','${p.name}')">${tr('send_inquiry')}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  applyTr();
+  observeAOS();
+}
+
+function buildSizeTable(chart){
+  if(!chart||!chart.length) return '';
+  const keys=Object.keys(chart[0]).filter(k=>k!=='size');
+  const headers=['Size',...keys.map(k=>k.charAt(0).toUpperCase()+k.slice(1)+' (cm)')];
+  const rows=chart.map(r=>`<tr><td><strong>${r.size}</strong></td>${keys.map(k=>`<td>${r[k]}</td>`).join('')}</tr>`).join('');
+  return`<div style="overflow-x:auto"><table class="size-table"><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ──────────────────────────────────
+// NAVIGATION
+// ──────────────────────────────────
+function navigate(page,id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(page==='suppliers') renderAllGrid();
+  if(page==='detail'&&id) renderDetail(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+  observeAOS();
+}
+
+// ──────────────────────────────────
+// MODAL / INQUIRY
+// ──────────────────────────────────
+const INQUIRIES=[];
+
+function openModal(type,productName){
+  const overlay=document.getElementById('modalOverlay');
+  const formDiv=document.getElementById('modalForm');
+  const successDiv=document.getElementById('modalSuccess');
+  formDiv.style.display='';
+  successDiv.style.display='none';
+  if(productName){
+    const inp=document.getElementById('fProduct');
+    if(inp) inp.value=productName;
+  }
+  if(type==='size'){
+    const msg=document.getElementById('fMessage');
+    if(msg&&!msg.value) msg.value=tr('ask_size')+': ';
+  }
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function closeModalOutside(e){
+  if(e.target===document.getElementById('modalOverlay')) closeModal();
+}
+
+function submitInquiry(){
+  const product=document.getElementById('fProduct').value.trim();
+  const qty=document.getElementById('fQty').value.trim();
+  const country=document.getElementById('fCountry').value.trim();
+  const height=document.getElementById('fHeight').value.trim();
+  const weight=document.getElementById('fWeight').value.trim();
+  const fit=document.getElementById('fFit').value;
+  const contact=document.getElementById('fContact').value.trim();
+  const message=document.getElementById('fMessage').value.trim();
+
+  if(!contact){
+    document.getElementById('fContact').style.borderColor='var(--accent)';
+    document.getElementById('fContact').focus();
+    return;
+  }
+
+  const inquiry={
+    id:'INQ-'+Date.now(),
+    timestamp:new Date().toISOString(),
+    product,qty,country,height,weight,fit,contact,message,
+    supplier:window._detailId||'general'
+  };
+
+  INQUIRIES.push(inquiry);
+  console.log('[MARO] New Inquiry:', inquiry);
+
+  // show success
+  document.getElementById('modalForm').style.display='none';
+  document.getElementById('modalSuccess').style.display='';
+  applyTr();
+
+  // reset form after delay
+  setTimeout(()=>{
+    ['fProduct','fQty','fCountry','fHeight','fWeight','fMessage','fContact'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.value='';
+    });
+    document.getElementById('fFit').value='';
+  },500);
+}
+
+// ──────────────────────────────────
+// THEME
+// ──────────────────────────────────
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  try{localStorage.setItem('maro_theme',theme);}catch(e){}
+}
+
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  applyTheme(cur==='light'?'dark':'light');
+});
+
+// restore saved theme
+try{const saved=localStorage.getItem('maro_theme');if(saved)applyTheme(saved);}catch(e){}
+
+// ──────────────────────────────────
+// NAVBAR SCROLL
+// ──────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>16);
+},{passive:true});
+
+// ──────────────────────────────────
+// MOBILE MENU
+// ──────────────────────────────────
+function toggleMobile(){document.getElementById('mobileMenu').classList.toggle('open')}
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open')}
+
+// close mobile on outside click
+document.addEventListener('click',e=>{
+  const menu=document.getElementById('mobileMenu');
+  const btn=document.querySelector('.mobile-btn');
+  if(menu.classList.contains('open')&&!menu.contains(e.target)&&!btn.contains(e.target)){
+    closeMobile();
+  }
+});
+
+// close modal on ESC
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ──────────────────────────────────
+// AOS OBSERVER
+// ──────────────────────────────────
+function observeAOS(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('visible');io.unobserve(en.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.aos:not(.visible)').forEach(el=>io.observe(el));
+}
+
+// ──────────────────────────────────
+// INIT
+// ──────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  setLang('ru');
+  renderHomeGrid();
+  observeAOS();
+});
+</script>
+</body>
+</html>
